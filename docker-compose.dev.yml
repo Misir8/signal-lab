@@ -1,0 +1,109 @@
+services:
+  postgres:
+    image: postgres:14
+    container_name: signal-lab-postgres
+    environment:
+      POSTGRES_DB: signal-lab
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: localtest
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgresql:/docker-entrypoint-initdb.d
+    networks:
+      - signal-lab-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: signal-lab-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - signal-lab-network
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:latest
+    container_name: signal-lab-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/local-config.yaml
+      - loki_data:/loki
+    networks:
+      - signal-lab-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: signal-lab-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    networks:
+      - signal-lab-network
+    depends_on:
+      - prometheus
+      - loki
+    restart: unless-stopped
+
+#  app:
+#    image: signal-lab:latest
+#    container_name: signal-lab-app-dev
+#    environment:
+#      NODE_ENV: development
+#      NODE_CONFIG_ENV: dev
+#      SERVICE: core
+#      POSTGRES_HOST: postgres
+#      POSTGRES_PORT: 5432
+#      POSTGRES_USERNAME: postgres
+#      POSTGRES_PASSWORD: localtest
+#      POSTGRES_DB: signal-lab
+#      LOKI_HOST: http://loki:3100
+#      PROMETHEUS_ENABLED: "true"
+#      SENTRY_DSN: ""
+#      SENTRY_ENABLED: "false"
+#    ports:
+#      - "3001:3001"
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      prometheus:
+#        condition: service_started
+#      loki:
+#        condition: service_started
+#    networks:
+#      - signal-lab-network
+
+volumes:
+  pg_data:
+  prometheus_data:
+  loki_data:
+  grafana_data:
+
+networks:
+  signal-lab-network:
+    driver: bridge

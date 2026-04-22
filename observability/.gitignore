@@ -1,0 +1,4 @@
+# Ignore data directories
+grafana/data/
+prometheus/data/
+loki/data/

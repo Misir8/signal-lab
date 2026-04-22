@@ -1,0 +1,23 @@
+{
+  "POSTGRES": {
+    "HOST": "",
+    "USERNAME": "",
+    "PASSWORD": "",
+    "PORT": 5432,
+    "DB": "",
+    "LOGGING": false,
+    "RUN_MIGRATION": true,
+    "SSL_ENABLED": true,
+    "SSL_REJECT_UNAUTHORIZED": false
+  },
+  "CORE_API": {
+    "PORT": 3001,
+    "URL": ""
+  },
+  "OBSERVABILITY": {
+    "LOKI": {
+      "HOST": "http://loki:3100"
+    }
+  },
+  "NODE_ENV": "development"
+}

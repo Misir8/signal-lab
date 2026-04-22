@@ -1,0 +1,33 @@
+{
+  "POSTGRES": {
+    "HOST": "postgres",
+    "USERNAME": "postgres",
+    "PASSWORD": "signal-lab-password",
+    "PORT": 5432,
+    "DB": "signal-lab",
+    "LOGGING": false,
+    "RUN_MIGRATION": true,
+    "SSL_ENABLED": false,
+    "SSL_REJECT_UNAUTHORIZED": false
+  },
+  "CORE_API": {
+    "PORT": 3001,
+    "URL": "http://localhost:3001"
+  },
+  "SENTRY": {
+    "DSN": "",
+    "ENABLED": false
+  },
+  "OBSERVABILITY": {
+    "PROMETHEUS": {
+      "ENABLED": true,
+      "PORT": 3001,
+      "PATH": "/metrics"
+    },
+    "LOKI": {
+      "ENABLED": true,
+      "HOST": "http://loki:3100"
+    }
+  },
+  "NODE_ENV": "production"
+}

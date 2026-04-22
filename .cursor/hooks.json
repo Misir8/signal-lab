@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/check-prisma-schema.js"
+      },
+      {
+        "command": "node .cursor/hooks/check-observability.js"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node .cursor/hooks/check-dangerous-commands.js"
+      }
+    ],
+    "stop": [
+      {
+        "command": "node .cursor/hooks/session-summary.js"
+      }
+    ]
+  }
+}
